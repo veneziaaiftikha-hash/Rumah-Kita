@@ -1,6 +1,15 @@
 import { MEMORIES } from '@/data/content';
 import { Camera } from 'lucide-react';
 
+function resolveAssetPath(path: string) {
+  if (/^(https?:|data:|blob:)/i.test(path)) {
+    return path;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${path.replace(/^\/+/, '')}`;
+}
+
 export default function MemoryLane() {
   return (
     <div className="animate-fade-up">
@@ -23,7 +32,7 @@ export default function MemoryLane() {
             >
               <div className="overflow-hidden rounded-sm bg-cream-200">
                 <img
-                  src={m.image}
+                  src={resolveAssetPath(m.image)}
                   alt={m.alt}
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover"
