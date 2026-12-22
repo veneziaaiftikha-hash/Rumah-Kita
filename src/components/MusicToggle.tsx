@@ -5,13 +5,22 @@ export interface MusicToggleHandle {
   play: () => void;
 }
 
+function resolveAssetPath(path: string) {
+  if (/^(https?:|data:|blob:)/i.test(path)) {
+    return path;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${path.replace(/^\/+/, '')}`;
+}
+
 const MusicToggle = forwardRef<MusicToggleHandle>(function MusicToggle(_, ref) {
   const [playing, setPlaying] = useState(false);
   const [available, setAvailable] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    const audio = new Audio('/music.mp3');
+    const audio = new Audio(resolveAssetPath('/music.mp3'));
     audio.loop = true;
     audio.volume = 0.35;
     audioRef.current = audio;
